@@ -1,0 +1,36 @@
+# Fix C3 for AutoGen GraphFlow: a node enters the ready queue at most once per round when several of its
+# activation groups are satisfied together (the user guide's "Mixed Activation Groups" example runs D twice; no
+# issue filed). Applies to autogen-agentchat 0.7.5 (tag python-v0.7.5, commit
+# 83afbf5857aac683340d4c692194e548b1e8edda) after c1.patch and c2.patch.
+# The diffs modify AutoGen code: Copyright (c) Microsoft Corporation, licensed under the MIT License
+# (https://github.com/microsoft/autogen/blob/main/LICENSE-CODE).
+# Apply inside the site-packages directory of an environment with autogen-agentchat 0.7.5:
+#   patch -p1 -d <venv>/lib/python3.13/site-packages < <this file>
+--- a/autogen_agentchat/teams/_group_chat/_graph/_digraph_group_chat.py
++++ b/autogen_agentchat/teams/_group_chat/_graph/_digraph_group_chat.py
+@@ -456,7 +456,7 @@
+ 
+             target = edge.target
+             if self._graph.is_self_trigger(source, edge):
+-                # A default self loop: the node runs again (once, also if a group makes it ready this round).
++                # A default self loop: the node runs again (once per round).
+                 if target not in self._ready:
+                     self._ready.append(target)
+                     self._self_triggered.add(target)
+@@ -467,14 +467,14 @@
+                 self._remaining[target][activation_group] -= 1
+                 if self._remaining[target][activation_group] == 0:
+                     # If all parents are done, add to the ready queue.
+-                    if target not in self._self_triggered:
++                    if target not in self._ready:
+                         self._ready.append(target)
+                     # Track which activation group was triggered
+                     self._save_triggered_activation_group(target, activation_group)
+             else:
+                 # If activation is any, add to the ready queue if not already enqueued.
+                 if not self._enqueued_any[target][activation_group]:
+-                    if target not in self._self_triggered:
++                    if target not in self._ready:
+                         self._ready.append(target)
+                     self._enqueued_any[target][activation_group] = True
+                     # Track which activation group was triggered

@@ -1,0 +1,101 @@
+# Fix C2 for AutoGen GraphFlow: a self loop in a node's default group is not one of its "all" parents, so a node
+# with an incoming edge and a self loop can run (microsoft/autogen#6676, fixed by #6677 and undone by #6711).
+# Applies to autogen-agentchat 0.7.5 (tag python-v0.7.5, commit 83afbf5857aac683340d4c692194e548b1e8edda) after c1.patch.
+# The diffs modify AutoGen code: Copyright (c) Microsoft Corporation, licensed under the MIT License
+# (https://github.com/microsoft/autogen/blob/main/LICENSE-CODE).
+# Apply inside the site-packages directory of an environment with autogen-agentchat 0.7.5:
+#   patch -p1 -d <venv>/lib/python3.13/site-packages < <this file>
+--- a/autogen_agentchat/teams/_group_chat/_graph/_digraph_group_chat.py
++++ b/autogen_agentchat/teams/_group_chat/_graph/_digraph_group_chat.py
+@@ -284,6 +284,18 @@
+                     return node_name
+         return "unknown"
+ 
++    def is_self_trigger(self, source: str, edge: DiGraphEdge) -> bool:
++        """True for a self loop in the default group of a node with activation "all".
++
++        Such an edge is not counted as one of the node's parents; when it is taken, the node runs again.
++        Self loops with an explicitly set activation_group are counted in that group as given.
++        """
++        return (
++            source == edge.target
++            and edge._default_activation_group  # pyright: ignore[reportPrivateUsage]
++            and self.get_activation_key(source, edge)[1] == "all"
++        )
++
+     def get_activation_key(self, source: str, edge: DiGraphEdge) -> Tuple[str, Literal["all", "any"]]:
+         """Return the activation group and activation condition that ``edge`` (from ``source``) counts towards.
+ 
+@@ -315,6 +327,8 @@
+ 
+         for node in self.nodes.values():
+             for edge in node.edges:
++                if self.is_self_trigger(node.name, edge):
++                    continue
+                 target = edge.target
+                 activation_group, _ = self.get_activation_key(node.name, edge)
+ 
+@@ -380,6 +394,8 @@
+ 
+         # Track which activation groups were triggered for each node
+         self._triggered_activation_groups: Dict[str, Set[str]] = {}
++        # Nodes made ready in the current round by their own default self loop
++        self._self_triggered: Set[str] = set()
+         # === Mutable states for the graph execution ===
+         # Count the number of remaining parents to activate each node.
+         self._remaining: Dict[str, Counter[str]] = {
+@@ -404,6 +420,8 @@
+ 
+         for node in graph.nodes.values():
+             for edge in node.edges:
++                if graph.is_self_trigger(node.name, edge):
++                    continue
+                 target = edge.target
+                 activation_group, activation_condition = graph.get_activation_key(node.name, edge)
+ 
+@@ -437,19 +455,27 @@
+                 continue
+ 
+             target = edge.target
++            if self._graph.is_self_trigger(source, edge):
++                # A default self loop: the node runs again (once, also if a group makes it ready this round).
++                if target not in self._ready:
++                    self._ready.append(target)
++                    self._self_triggered.add(target)
++                continue
+             activation_group, _ = self._graph.get_activation_key(source, edge)
+ 
+             if self._activation[target][activation_group] == "all":
+                 self._remaining[target][activation_group] -= 1
+                 if self._remaining[target][activation_group] == 0:
+                     # If all parents are done, add to the ready queue.
+-                    self._ready.append(target)
++                    if target not in self._self_triggered:
++                        self._ready.append(target)
+                     # Track which activation group was triggered
+                     self._save_triggered_activation_group(target, activation_group)
+             else:
+                 # If activation is any, add to the ready queue if not already enqueued.
+                 if not self._enqueued_any[target][activation_group]:
+-                    self._ready.append(target)
++                    if target not in self._self_triggered:
++                        self._ready.append(target)
+                     self._enqueued_any[target][activation_group] = True
+                     # Track which activation group was triggered
+                     self._save_triggered_activation_group(target, activation_group)
+@@ -488,6 +514,7 @@
+     async def select_speaker(self, thread: Sequence[BaseAgentEvent | BaseChatMessage]) -> List[str]:
+         # Drain the ready queue for the next set of speakers.
+         speakers: List[str] = []
++        self._self_triggered.clear()
+         while self._ready:
+             speaker = self._ready.popleft()
+             speakers.append(speaker)
+@@ -538,6 +565,7 @@
+         self._remaining = {target: Counter(groups) for target, groups in self._graph.get_remaining_map().items()}
+         self._enqueued_any = {n: {g: False for g in self._enqueued_any[n]} for n in self._enqueued_any}
+         self._ready = deque([n for n in self._graph.get_start_nodes()])
++        self._self_triggered = set()
+ 
+     async def save_state(self) -> Mapping[str, Any]:
+         """Save the execution state."""

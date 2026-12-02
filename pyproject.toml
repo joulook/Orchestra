@@ -1,0 +1,26 @@
+# Orchestra: conformance testing of orchestration engines of multi-agent LLM frameworks against their documentation.
+# SPDX-License-Identifier: Apache-2.0 (see LICENSE)
+[project]
+name = "orchestra"
+version = "0.1.0"
+description = "Conformance testing of orchestration engines of multi-agent LLM frameworks against their documentation"
+readme = "README.md"
+authors = [{name = "Mohammad Hossein Khoshechin Jorshari", email = "mkhoshechin@mpi-sws.org"}]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"  # stub.quiescent reads private asyncio attributes of CPython 3.13
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Repository = "https://github.com/joulook/Orchestra"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["orchestra", "orchestra.frameworks"]

@@ -1,0 +1,42 @@
+"""The GraphFlow documentation examples in W (docs/contracts/graphflow.md Section 8.1; message filters and
+termination conditions dropped, agents become stubs). The examples the engine rejects are kept: the tool records
+them as rejected."""
+from orchestra.model import ANY, Edge, Workflow, kw, not_kw
+
+DOCS = {
+    "ug_sequential": Workflow.make(["writer", "reviewer"], [Edge("writer", "reviewer")]),
+    "ug_parallel_join": Workflow.make(["writer", "editor1", "editor2", "final_reviewer"],
+                                      [Edge("writer", "editor1"), Edge("writer", "editor2"),
+                                       Edge("editor1", "final_reviewer"), Edge("editor2", "final_reviewer")]),
+    "ug_filtering_graph": Workflow.make(["researcher", "analyst", "presenter"],
+                                        [Edge("researcher", "analyst"), Edge("analyst", "presenter")]),
+    "ug_loop_summary": Workflow.make(["generator", "reviewer", "summary"],
+                                     [Edge("generator", "reviewer"), Edge("reviewer", "summary", kw("APPROVE")),
+                                      Edge("reviewer", "generator", not_kw("APPROVE"))], entry="generator"),
+    "ug_ex1_groups_all": Workflow.make(["A", "B", "C", "E"],
+                                       [Edge("A", "B", None, "initial"), Edge("B", "C", kw("CONTINUE")),
+                                        Edge("C", "B", None, "feedback"), Edge("B", "E", kw("STOP"))]),
+    "ug_ex2_groups_any": Workflow.make(["A", "B", "C1", "C2", "E"],
+                                       [Edge("A", "B"), Edge("B", "C1", kw("PROCESS")), Edge("B", "C2", kw("PROCESS")),
+                                        Edge("B", "E", ("tt", ("DONE",), frozenset([frozenset({"DONE"})]))),
+                                        Edge("C1", "B", kw("C1_COMPLETE"), "loop_back_group"),
+                                        Edge("C2", "B", kw("C2_COMPLETE"), "loop_back_group")],
+                                       [("B", "loop_back_group", ANY)]),
+    "ug_ex3_mixed_groups": Workflow.make(["A", "B", "C", "D"],
+                                         [Edge("A", "D", None, "critical"), Edge("B", "D", None, "critical"),
+                                          Edge("C", "D", None, "optional")], [("D", "optional", ANY)]),
+    "ds_sequential": Workflow.make(["A", "B", "C"], [Edge("A", "B"), Edge("B", "C")]),
+    "ds_fanout": Workflow.make(["A", "B", "C"], [Edge("A", "B"), Edge("A", "C")]),
+    "ds_branching": Workflow.make(["A", "B", "C"], [Edge("A", "B", kw("yes")), Edge("A", "C", not_kw("yes"))]),
+    "ds_loop": Workflow.make(["A", "B", "C"], [Edge("A", "B"), Edge("B", "C", kw("APPROVE")),
+                                              Edge("B", "A", not_kw("APPROVE"))], entry="A"),
+    "bd_conditional": Workflow.make(["A", "B", "C"], [Edge("A", "B", kw("keyword1")), Edge("A", "C", kw("keyword2"))]),
+    "bd_custom_strings": Workflow.make(["A", "B", "C"], [Edge("A", "B", kw("big")), Edge("A", "C", kw("small"))]),
+    "bd_loop": Workflow.make(["A", "B", "C"], [Edge("A", "B"), Edge("B", "A", kw("loop")),
+                                              Edge("B", "C", not_kw("loop"))]),
+    "bd_multipath": Workflow.make(["A", "B", "C"], [Edge("A", "B"), Edge("B", "C"), Edge("C", "B", None, "loop_back")]),
+    "bd_any_multipath": Workflow.make(["A", "B", "C1", "C2", "E"],
+                                      [Edge("A", "B"), Edge("B", "C1"), Edge("B", "C2"), Edge("B", "E", kw("exit")),
+                                       Edge("C1", "B", None, "loop_back_group"), Edge("C2", "B", None, "loop_back_group")],
+                                      [("B", "loop_back_group", ANY)]),
+}

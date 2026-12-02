@@ -1,0 +1,40 @@
+== 062
+FAILED test_emitted_gf5a_any_self_loop_default_group.py::test_graphflow_gf5a_any_self_loop_default_group
+FAILED test_emitted_gf6_any_self_loop.py::test_graphflow_gf6_any_self_loop
+FAILED test_emitted_gf6_explicit_groups_as_found.py::test_graphflow_gf6_explicit_groups_as_found
+FAILED test_emitted_gf6_explicit_groups_default_self_loop.py::test_graphflow_gf6_explicit_groups_default_self_loop
+FAILED test_emitted_gf6_explicit_groups.py::test_graphflow_gf6_explicit_groups
+FAILED test_emitted_issue6716_any.py::test_graphflow_issue6716_any
+6 failed in 0.28s
+== 075
+FAILED test_emitted_gf5a_any_self_loop_default_group.py::test_graphflow_gf5a_any_self_loop_default_group
+FAILED test_emitted_gf6_any_self_loop.py::test_graphflow_gf6_any_self_loop
+FAILED test_emitted_gf6_explicit_groups_as_found.py::test_graphflow_gf6_explicit_groups_as_found
+FAILED test_emitted_gf6_explicit_groups_default_self_loop.py::test_graphflow_gf6_explicit_groups_default_self_loop
+FAILED test_emitted_gf6_explicit_groups.py::test_graphflow_gf6_explicit_groups
+FAILED test_emitted_issue6716_any.py::test_graphflow_issue6716_any
+6 failed in 0.24s
+== c1
+PASSED test_emitted_issue6716_any.py::test_graphflow_issue6716_any
+FAILED test_emitted_gf5a_any_self_loop_default_group.py::test_graphflow_gf5a_any_self_loop_default_group
+FAILED test_emitted_gf6_any_self_loop.py::test_graphflow_gf6_any_self_loop
+FAILED test_emitted_gf6_explicit_groups_as_found.py::test_graphflow_gf6_explicit_groups_as_found
+FAILED test_emitted_gf6_explicit_groups_default_self_loop.py::test_graphflow_gf6_explicit_groups_default_self_loop
+FAILED test_emitted_gf6_explicit_groups.py::test_graphflow_gf6_explicit_groups
+5 failed, 1 passed in 0.26s
+== c3
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for Q_45ac7e33-3946-4cb6-83b2-a38d7b294ba7/45ac7e33-3946-4cb6-83b2-a38d7b294ba7
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for S_45ac7e33-3946-4cb6-83b2-a38d7b294ba7/45ac7e33-3946-4cb6-83b2-a38d7b294ba7
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for P_45ac7e33-3946-4cb6-83b2-a38d7b294ba7/45ac7e33-3946-4cb6-83b2-a38d7b294ba7
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for E_45ac7e33-3946-4cb6-83b2-a38d7b294ba7/45ac7e33-3946-4cb6-83b2-a38d7b294ba7
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for Q_2488b8ce-d2e0-438c-9783-1ec92eba27f2/2488b8ce-d2e0-438c-9783-1ec92eba27f2
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for S_2488b8ce-d2e0-438c-9783-1ec92eba27f2/2488b8ce-d2e0-438c-9783-1ec92eba27f2
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for P_2488b8ce-d2e0-438c-9783-1ec92eba27f2/2488b8ce-d2e0-438c-9783-1ec92eba27f2
+ERROR    autogen_core:_single_threaded_agent_runtime.py:611 Error processing publish message for E_2488b8ce-d2e0-438c-9783-1ec92eba27f2/2488b8ce-d2e0-438c-9783-1ec92eba27f2
+PASSED test_emitted_issue6716_any.py::test_graphflow_issue6716_any
+FAILED test_emitted_gf5a_any_self_loop_default_group.py::test_graphflow_gf5a_any_self_loop_default_group
+FAILED test_emitted_gf6_any_self_loop.py::test_graphflow_gf6_any_self_loop
+FAILED test_emitted_gf6_explicit_groups_as_found.py::test_graphflow_gf6_explicit_groups_as_found
+FAILED test_emitted_gf6_explicit_groups_default_self_loop.py::test_graphflow_gf6_explicit_groups_default_self_loop
+FAILED test_emitted_gf6_explicit_groups.py::test_graphflow_gf6_explicit_groups
+5 failed, 1 passed in 0.32s

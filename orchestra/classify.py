@@ -10,7 +10,8 @@ reading completes, the ready nodes' when it is cut by the bound). Counterfactual
 every reading r' that differs from r only in dimensions of S, and in s's dimension, agrees with r on every round
 before k and computes the same value of the predicate (the count of the node in round k, or the end state and the
 cancelled set at END). Variation is joint over S, so two silent rules that matter only together both count; a
-neighbour that already differs before round k cannot show that s is idle, so s counts (conservative). Status of r:
+neighbour that already differs before round k cannot show that s is idle, so s counts (conservative); a silent rule
+whose dimension has a single value in R has no neighbour and counts as well. Status of r:
 documented if every counted rule is documented; resolution if a resolution counts and no silent rule does; silent
 otherwise. Over R* (the readings whose first difference is latest): diverges if all documented; diverges
 (resolution) if all documented or resolution and at least one resolution; otherwise unresolved.
@@ -105,9 +106,10 @@ def _deciding(family: SpecFamily, r: Reading, run: SpecRun, v, runs: dict):
             counted.append((rid, rule.status))
             continue
         # counterfactual test: the silent rule counts unless every joint neighbour agrees before round k and computes
-        # the same value of the violated predicate
-        active = False
-        for r2 in _joint_neighbours(family, r, silent_dims, rule.dimension):
+        # the same value of the violated predicate; a choice that R does not vary (no neighbour) cannot be shown idle
+        neighbours = _joint_neighbours(family, r, silent_dims, rule.dimension)
+        active = not neighbours
+        for r2 in neighbours:
             other = runs.get(r2)
             if other is None or other.error or not _agrees_before(other.word, run.word, v.k):
                 active = True  # cannot show that the rule is idle
@@ -182,6 +184,10 @@ def classify(engine: Word, family: SpecFamily, runs: dict, erase_order: bool) ->
         return Outcome(UNRESOLVED, detail="every reading reached an occurrence the instance does not define")
     latest = max(diffs.values(), key=position_key)
     rstar = sorted((r for r, d in diffs.items() if d == latest), key=str)
+    if latest != END and all(runs[r].word.end.kind == "bound" and latest >= len(runs[r].word.events) for r in rstar):
+        # the readings that agree longest were cut by their bound where the engine goes on: what the engine does next
+        # lies beyond the bound for them, so it is no evidence either way
+        return Outcome(BOUND, (), detail="readings cut by the bound where the engine continues")
     atts, statuses, classes, preds = [], [], [], set()
     for r in rstar:
         v = violated(engine, runs[r].word, latest, erase_order)

@@ -77,22 +77,31 @@ choice is a **linearisation of completions across rounds**: at each point the dr
 completes next; it is part of the instance. Rounds are compared as **multisets**: the order inside a round is the
 engine's own sequencing (fact (c)), for which the documentation gives no rule, and the order check finds the same
 dependence with it kept and erased (Section 7). An `and_` listener's cause is the set of the latest completion of each
-input, on the engine side and in the specification alike.
+input, on the engine side and in the specification alike. The `and_` listeners made ready by one completion form one
+event after that completion's own; its cause is the union of their cause sets and its round a multiset. They have no
+order among themselves: ordering them, for example by name, made the word depend on method names (renaming check).
 
 Attribution of an occurrence to its event: by its cause, not by the time it arrives. Because of (c), the listeners
 of a router's label start only after the router's sibling listeners have finished their cascades, so "arrived after
-the last release" can name a later event than the router's completion. The cause is taken, in this order:
-1. for an `and_` listener, the set of its inputs' latest completions (the inputs that satisfied it); for a label
-   input, the router occurrence that last emitted that label;
-2. the argument the stub receives, when it is an output token (every plain output is a token naming its
-   occurrence; listeners of a method, routers on a method, `or_` listeners receive the triggering output);
-3. otherwise (a label listener receives the label) the engine's triggering event id
-   (`get_triggering_event_id()` inside the stub), mapped to the occurrence whose `MethodExecutionFinishedEvent` has
-   that id (the adapter wraps `_execute_method`, which returns the id, code);
-4. none of these: the kickoff (starts).
-The triggering event id alone is not used for plain listeners: when a router also listens to the same method, the
-engine passes the router's completion as the trigger of the method's plain listeners (code, `_execute_listeners`;
-run: Section 7, column "argument vs. triggering id").
+the last release" can name a later event than the router's completion. Causes are matched to emissions:
+1. every completion of a method, and every label a router returns, is an emission of that input; each emission owes
+   each plain, `or_` or label listener of that input one start (CF-3, CF-4, CF-12);
+2. a listener that starts is matched to an emission of its inputs that no earlier start of it has claimed: the
+   emission named by the output token in its argument, if there is one; otherwise the latest such emission (the
+   engine runs the listeners of a later emission inside the cascade of an earlier one before the earlier one's own
+   listeners, so starts arrive last in, first out); with none left, the latest emission of one of its inputs;
+3. an `and_` listener is matched to the first point, in completion order among the emissions of its inputs since its
+   last start, at which every input has emitted; its cause is the latest emission of each input up to that point
+   (the engine registers an input's completion for an `and_` only after that input's router cascade, so it can start
+   the listener later than that point);
+4. a method without inputs (a start): the kickoff.
+Neither the argument nor the triggering event id is reliable alone (code, `_execute_listeners`; runs): along a router
+chain the engine passes the original method's output as the argument, and it can report a sibling router's
+completion as the triggering event. Visits are numbered in arrival order; the specification numbers them in the
+order of the events that cause them. A run in which the engine starts the occurrences of one method out of that
+order is not projected (tool error), since answers keyed by visit would refer to different occurrences on the two
+sides. At a cut by the bound, an occurrence the engine has not yet started is no evidence: such a run is counted as
+bound exhausted.
 
 **Forcing (one mechanism).** All stub methods are `async def`. Each awaits its own `asyncio.Event` (its gate). The
 driver runs `flow.kickoff_async()` as a task of its own event loop and releases one gate at a time. Awaiting an
@@ -173,11 +182,12 @@ Logic: `or`" (prose, and the printed output with two "Logger:" lines). Documente
 **CF-7 Router.** `@router(m)` runs when m completes, receives m's output, and returns a label; the methods listening
 to that label run. Cite: FL "Router" ("You can specify different routes based on the output of the method"; "The
 `third_method` and `fourth_method` listen to the output of the `second_method` and execute based on the returned
-value"); ST "State-Based Conditional Logic" (`def check_approval(self, previous_result)`). Status: **contradictory
-documentation**: FL's printed output for the Router example shows both "Third method running" and "Fourth method
-running" after one run of a router that returns one label. Resolution chosen: only the listeners of the returned
-label run (the prose, twice, against one output block). The reading "every label's listeners run" is recorded as
-contradicting the resolution.
+value"); ST "State-Based Conditional Logic" (`def check_approval(self, previous_result)`). Two parts. **CF-7**: the
+listeners of the returned label run. Documented: the prose says so and the printed output shows them running.
+**CF-7r**: the listeners of a label the router did not return do not run. Status: **contradictory documentation**:
+FL's printed output for the Router example shows both "Third method running" and "Fourth method running" after one
+run of a router that returns one label. Resolution chosen: they do not run (the prose, twice, against one output
+block). The reading "every label's listeners run" is recorded as contradicting the resolution.
 
 **CF-8 Listening to a router by name.** **Silent**. Out of the fragment (C8).
 
@@ -204,14 +214,14 @@ a rule of the specification.
 
 ### 4.1 The family R
 
-R = {A-consume, A-sticky, A-once}, with T-quiescent and CF-7's resolution; it collapses on workflows without `and_`
-in a loop. Candidates not in R: "every label's listeners run" (CF-7); merged triggers (CF-12).
+R = {A-consume, A-sticky, A-once}, with T-quiescent and CF-7r's resolution; it collapses on workflows without `and_`
+in a loop. Candidates not in R: "every label's listeners run" (CF-7r); merged triggers (CF-12).
 
 | obligation | readings involved | holds for every value? |
 |---|---|---|
 | CF-2, CF-3, CF-4, CF-12 | none | yes, same in all readings |
 | CF-5 documented part (fires once both have emitted once) | A | yes: all three fire at the first point where every input has emitted |
-| CF-7 as resolved | none | yes |
+| CF-7, CF-7r as resolved | none | yes |
 | CF-9 | none | yes, the value is read from the linearisation |
 | CF-11 (loops exist) | A | yes for A-consume and A-sticky; A-once makes an `and_` listener inside a loop run once, which no rule forbids |
 

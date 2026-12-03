@@ -117,6 +117,8 @@ def check_run(adapter: Adapter, family: SpecFamily, w: Workflow, run: EngineRun,
     inst = run.instance(adapter.version, w)
     if not run.forcing_ok:
         return Checked(inst, run.word, Outcome(TOOL_ERROR, detail="forcing failed: " + run.detail))
+    if getattr(run, "inconclusive", ""):
+        return Checked(inst, run.word, Outcome(TOOL_ERROR, detail="projection inconclusive: " + run.inconclusive))
     why = visit_bound_violation(run.word, bounds) or (
         f"{len(run.word.events)} rounds/events exceed B={bounds.rounds}" if len(run.word.events) > bounds.rounds
         else None)
@@ -140,8 +142,12 @@ def check_run(adapter: Adapter, family: SpecFamily, w: Workflow, run: EngineRun,
         if why:
             return Checked(inst, run.word, Outcome(SPEC_DEFECT, detail=f"reading {r} did not enforce the bound: "
                                                                        f"{why}"), diagnostics=diag)
-    return Checked(inst, run.word, classify(run.word, family, res.value, adapter.erase_order),
-                   diagnostics=diag, spec_runs=res.value)
+    outcome = classify(run.word, family, res.value, adapter.erase_order)
+    if (adapter.late_starts and run.word.end.kind == "bound" and outcome.cls == "missing run"
+            and outcome.kind in ("diverges", "diverges (resolution)", "unresolved")):
+        # the engine was cut before it started an occurrence the readings start earlier: not evidence
+        outcome = Outcome("bound exhausted", (), detail="cut before a late start; was " + outcome.short())
+    return Checked(inst, run.word, outcome, diagnostics=diag, spec_runs=res.value)
 
 
 def replay(adapter: Adapter, family: SpecFamily, instance: Instance, bounds: Bounds, isolate: bool = True,

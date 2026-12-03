@@ -132,3 +132,4 @@ space; it is not an outcome and needs no reading.
 | GraphFlow bound: max_turns = B+1 with a cut at the selection of step B+1 | before 0.7 the engine checks max_turns before readiness and completes only by selecting its stop agent, so max_turns = B reported a completed run of exactly B steps as bound exhausted |
 | a silent rule whose dimension has a single value in R counts in the attribution | it has no neighbouring reading that could show it idle; dropping it reported differences it decides as documented |
 | an instance whose longest-agreeing readings were all cut by their bound before the event at which they differ is bound exhausted | what the engine does there lies beyond the bound for them |
+| adapters may declare late starts (a missing start at a bound cut is no evidence) and report a run as not projectable (tool error) | CrewAI starts some listeners after the cascades of routers, and can start one method's occurrences out of the order of their causes |

@@ -101,6 +101,8 @@ class EngineRun:
     detail: str = ""
     arities: list = field(default_factory=list)
     spec_runs: dict | None = None  # filled when the worker also ran the family R on this run's instance
+    inconclusive: str = ""        # set when the adapter cannot project this run faithfully (the instance is then a
+                                  # tool error, with this reason)
 
     def instance(self, version: str, workflow: Workflow) -> Instance:
         """The instance this run realised: the answers and the completion order it actually used."""
@@ -116,6 +118,8 @@ class Adapter(ABC):
     restrictions: tuple = ()      # declared restrictions of W, reported with every count
     instrumentation: tuple = ()   # the instrumentation points, as text
     template: str = "graphflow"   # emitter template
+    late_starts: bool = False     # the engine may start a triggered occurrence after later events: at a cut by the
+                                  # bound, an occurrence the engine has not started yet is no evidence of a divergence
 
     @abstractmethod
     def validity(self, w: Workflow) -> str | None:

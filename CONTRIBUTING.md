@@ -1,8 +1,7 @@
 # Contributing
 
 This file says how a framework is added to Orchestra and how results are reported. The terms (workflow W, word,
-instance, reading, family R, outcome) are defined in [docs/model.md](docs/model.md) and summarised in the README,
-Section 2.
+instance, reading, family R, outcome) are defined in [docs/model.md](docs/model.md) and summarised in [docs/method.md](docs/method.md).
 
 ## Adding a framework
 
@@ -83,7 +82,7 @@ An example, from studies/graphflow/results/TABLES.md:
 
 A difference is called a divergence only when the outcome is *diverges*: no reading allows the engine's word and the
 deciding rules are documented and cited. *Diverges (resolution)* and *unresolved* are reported separately and are
-not findings about the engine (README, Section 2.4).
+not findings about the engine ([docs/method.md](docs/method.md), "Outcomes").
 
 ## Code
 
@@ -91,3 +90,19 @@ Python 3.13, standard library only in `orchestra/`. Lines up to 120 characters. 
 function has a docstring; comments say what a block does and why, not how it came about. Workers must stay
 picklable (module-level functions and classes). No model is ever called, and nothing in the package or the tests
 uses the network. Run `python -m unittest discover -s tests -t .` before every commit.
+
+## Repository layout
+
+| path | content |
+|---|---|
+| `orchestra/` | the framework-independent tool |
+| `orchestra/frameworks/` | adapters and specifications, one pair per framework (GraphFlow) |
+| `docs/model.md` | the workflow and word model W, the outcomes, and the reason for each part |
+| `docs/contracts/` | one contract per framework: sources, fragment, alphabet, rounds, cited rules, readings, bounds, order check |
+| `docs/related-work.md` | related work: bug studies of agent frameworks, specification-based analyses of agent protocols |
+| `studies/graphflow/` | campaign driver, spaces, merge and replacement of records, analysis, minimal cases |
+| `studies/graphflow/patches/` | the engine fixes C1-C3 as diffs of AutoGen 0.7.5 |
+| `studies/graphflow/results/` | TABLES.md, MANIFEST.md, and the minimal cases with their emitted tests |
+| `smoke/` | the code of the contracts' smoke runs and order checks; not part of the package |
+| `tests/` | unit tests of the core and of the GraphFlow specification, with fixtures and a toy engine |
+

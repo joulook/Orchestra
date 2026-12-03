@@ -64,8 +64,15 @@ The method in full: [docs/method.md](docs/method.md). The workflow and word mode
 | Framework | Status | Contract |
 |---|---|---|
 | AutoGen GraphFlow | adapter, specification (24 readings), study with results | [docs/contracts/graphflow.md](docs/contracts/graphflow.md) |
-| CrewAI Flow | contract drafted; smoke code and order check run | [docs/contracts/crewai-flow.md](docs/contracts/crewai-flow.md) |
+| CrewAI Flow | adapter, specification (3 readings), study with results | [docs/contracts/crewai-flow.md](docs/contracts/crewai-flow.md) |
 | LangGraph | rules drafted from the documentation; not installed | [docs/contracts/langgraph.md](docs/contracts/langgraph.md) |
+
+On CrewAI Flow 1.15.47 the study found three documented divergences ([docs/crewai-study.md](docs/crewai-study.md)):
+an `or_` listener runs once instead of once per emission of its inputs (4 documentation flows, 30 of 261 flows of 3
+methods, 696 of 3,834 flows of 4 methods); a router that listens to a label runs only when the label comes from the
+router declared last among the routers on the same method (1 documentation flow, 63 of 3,834 flows of 4 methods); and
+a started listener is cancelled when two listeners race into one `or_` (1 documentation flow, 3 of 3,834 flows of 4
+methods).
 
 A framework is added as a contract, an adapter and a specification; the core is not changed
 ([CONTRIBUTING.md](CONTRIBUTING.md)).
@@ -77,6 +84,7 @@ A framework is added as a contract, an adapter and a specification; the core is 
 - To test AutoGen GraphFlow: `autogen-agentchat` of the version under test (the study used 0.7.5; the tool itself
   imports only this package), `autogen-ext` for the replay model client of the emitted regression tests, and `pytest`
   with `pytest-asyncio` to run them.
+- To test CrewAI Flow: `pip install crewai==1.15.47` (the version of the study).
 
 ## Getting Started
 
@@ -86,10 +94,12 @@ cd Orchestra
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install .
 pip install autogen-agentchat==0.7.5 autogen-ext==0.7.5 pytest pytest-asyncio   # for GraphFlow
-python -m unittest discover -s tests -t .                                        # 88 tests
+python -m unittest discover -s tests -t .                                        # 99 tests
 ```
 
-Without `autogen-agentchat` the test of the adapter on the installed engine is skipped; the two tests of
+Without `autogen-agentchat` or `crewai` the tests of the adapters on the installed engines are skipped; the tests of
+`tests/test_crewai_study_results.py` run only when `ORCHESTRA_CREWAI_OUTPUTS` names the directory of the stored
+CrewAI outputs, and the two tests of
 `tests/test_study_results.py` run only when `ORCHESTRA_GRAPHFLOW_OUTPUTS` names the directory of the stored study
 outputs.
 
@@ -117,6 +127,8 @@ example above. Engine runs can be started inside a network namespace without net
 
 Reproducing the whole GraphFlow study (four workflow spaces, six engine builds, the result tables):
 [docs/graphflow-study.md](docs/graphflow-study.md). The campaign outputs are attached to the v0.1.0 release.
+Reproducing the CrewAI study (three spaces of flows on CrewAI 1.15.47): [docs/crewai-study.md](docs/crewai-study.md);
+its outputs are attached to the v0.2.0 release.
 
 ## Documentation
 
@@ -126,6 +138,8 @@ Reproducing the whole GraphFlow study (four workflow spaces, six engine builds, 
   readings, bounds, order check).
 - [docs/graphflow-study.md](docs/graphflow-study.md): the GraphFlow study and how to reproduce it;
   results in [studies/graphflow/results/](studies/graphflow/results/).
+- [docs/crewai-study.md](docs/crewai-study.md): the CrewAI Flow study, its findings and limits, and how to reproduce
+  it; results in [studies/crewai/results/](studies/crewai/results/).
 - [docs/related-work.md](docs/related-work.md): bug studies of agent frameworks and specification-based analyses
   of agent protocols.
 - [CONTRIBUTING.md](CONTRIBUTING.md): repository layout, how to add a framework, the form of a scope line.
@@ -137,7 +151,7 @@ Until the paper that describes the method is published (it is in preparation), c
 
 ```text
 Mohammad Hossein Khoshechin Jorshari. Orchestra: conformance testing of orchestration engines of multi-agent
-LLM frameworks against their documentation. Version v0.1.0. https://github.com/joulook/Orchestra
+LLM frameworks against their documentation. Version v0.2.0. https://github.com/joulook/Orchestra
 ```
 
 Questions and reports: the issue tracker of this repository, or mkhoshechin@mpi-sws.org.

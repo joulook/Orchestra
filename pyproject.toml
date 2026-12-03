@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 [project]
 name = "orchestra"
-version = "0.1.0"
+version = "0.2.0"
 description = "Conformance testing of orchestration engines of multi-agent LLM frameworks against their documentation"
 readme = "README.md"
 authors = [{name = "Mohammad Hossein Khoshechin Jorshari", email = "mkhoshechin@mpi-sws.org"}]

@@ -1,6 +1,7 @@
 """Tests of the core checks (enumeration of the full W, isolation, bounds, attribution, replay,
 emitter, hooks)."""
 import itertools
+import tempfile
 import os
 import random
 import socket
@@ -83,7 +84,7 @@ class Isolation(unittest.TestCase):
         self.assertEqual(run_isolated(_unix_ok, timeout=20).value, b"x")  # local sockets keep working
 
     def test_timeout_kills_the_process_group(self):
-        path = f"/tmp/orchestra-test-{os.getpid()}"
+        path = os.path.join(tempfile.gettempdir(), f"orchestra-test-{os.getpid()}")
         r = run_isolated(_child_survives, path, timeout=0.5)
         self.assertEqual(r.status, TIMEOUT)
         time.sleep(3)

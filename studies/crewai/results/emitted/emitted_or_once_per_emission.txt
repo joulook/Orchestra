@@ -1,0 +1,18 @@
+case or_once_per_emission: docs fl_or; B=10 V=2
+minimisation steps: ['remove edge start_method->second_method']
+replay (fresh worker, strict): diverges / missing run, word [start_method#1, second_method#1] [logger#1] [] [] complete:'logger#1', equal to the found word: True
+engine words over the linearisations of these answers (erased): 2; reading words: 2; final values under the reading: ['None']
+disposition: emitted (runs per method only)
+outcome: diverges / missing run
+workflow: Workflow(nodes=('start_method', 'second_method', 'logger'), edges=(Edge(src='second_method', dst='logger', cond=None, group=None), Edge(src='start_method', dst='logger', cond=None, group=None)), rules=(('logger', '', 'any'),), entry=(), labels=())
+engine word: [start_method#1, second_method#1] [logger#1] [] [] complete:'logger#1'
+- R(A-consume, T-quiescent): P(logger, 2): logger occurs 1 times in round 2 by the reading, 0 times in the engine (first differing visit 2); status documented; deciding rules CF-4 (documented), CF-12 (documented)
+  CF-4: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Conditional Logic: or' (prose; printed output with two 'Logger:' lines)
+  CF-12: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' and 'Conditional Logic: or': one run per completion or emission
+- R(A-once, T-quiescent): P(logger, 2): logger occurs 1 times in round 2 by the reading, 0 times in the engine (first differing visit 2); status documented; deciding rules CF-4 (documented), CF-12 (documented)
+  CF-4: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Conditional Logic: or' (prose; printed output with two 'Logger:' lines)
+  CF-12: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' and 'Conditional Logic: or': one run per completion or emission
+- R(A-sticky, T-quiescent): P(logger, 2): logger occurs 1 times in round 2 by the reading, 0 times in the engine (first differing visit 2); status documented; deciding rules CF-4 (documented), CF-12 (documented)
+  CF-4: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Conditional Logic: or' (prose; printed output with two 'Logger:' lines)
+  CF-12: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' and 'Conditional Logic: or': one run per completion or emission
+expected (reading) word: [second_method#1, start_method#1] [logger#1] [logger#2] [] [] complete

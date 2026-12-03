@@ -1,0 +1,18 @@
+case cancelled_label_listener: k4e4 n0:R:start;n1:M:go0;n2:M:go0;n3:M:or(n1,n2); B=10 V=2
+minimisation steps: []
+replay (fresh worker, strict): diverges / early stop, word [n0#1] [n1#1, n2#1] [n3#1] [] complete:'n3#1' cancelled ["('n2', 1)"], equal to the found word: True
+engine words over the linearisations of these answers (erased): 4; reading words: 4; final values under the reading: ['None']
+disposition: not emitted: the expected word depends on the order choice; replay with orchestra.explore.replay on instance cancelled_label_listener
+outcome: diverges / early stop
+workflow: Workflow(nodes=('n0', 'n1', 'n2', 'n3'), edges=(Edge(src='n0', dst='n1', cond=('label', 'go0'), group=None), Edge(src='n0', dst='n2', cond=('label', 'go0'), group=None), Edge(src='n1', dst='n3', cond=None, group=None), Edge(src='n2', dst='n3', cond=None, group=None)), rules=(('n3', '', 'any'),), entry=(), labels=(('n0', ('go0', 'stop0')),))
+engine word: [n0#1] [n1#1, n2#1] [n3#1] [] complete:'n3#1' cancelled ["('n2', 1)"]
+- R(A-consume, T-quiescent): end state: reading ('unfinished', None, []), engine ('complete', 'n3#1', [('n2', 1)]); status documented; deciding rules CF-3 (documented), CF-7 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+  CF-7: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Router' ('You can specify different routes based on the output of the method'; 'execute based on the returned value'); CrewAI docs 'Mastering Flow State Management' (guides/flows/mastering-flow-state.md, v1.15.47), read 2026-12-01 'State-Based Conditional Logic': the listeners of the returned label run (prose and printed output agree on this part)
+- R(A-once, T-quiescent): end state: reading ('unfinished', None, []), engine ('complete', 'n3#1', [('n2', 1)]); status documented; deciding rules CF-3 (documented), CF-7 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+  CF-7: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Router' ('You can specify different routes based on the output of the method'; 'execute based on the returned value'); CrewAI docs 'Mastering Flow State Management' (guides/flows/mastering-flow-state.md, v1.15.47), read 2026-12-01 'State-Based Conditional Logic': the listeners of the returned label run (prose and printed output agree on this part)
+- R(A-sticky, T-quiescent): end state: reading ('unfinished', None, []), engine ('complete', 'n3#1', [('n2', 1)]); status documented; deciding rules CF-3 (documented), CF-7 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+  CF-7: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Router' ('You can specify different routes based on the output of the method'; 'execute based on the returned value'); CrewAI docs 'Mastering Flow State Management' (guides/flows/mastering-flow-state.md, v1.15.47), read 2026-12-01 'State-Based Conditional Logic': the listeners of the returned label run (prose and printed output agree on this part)
+expected (reading) word: [n0#1] [n1#1, n2#1] [n3#1] [] [n3#2] [] complete

@@ -1,0 +1,15 @@
+case cancelled_plain_listener: docs fanout_or; B=10 V=2
+minimisation steps: []
+replay (fresh worker, strict): diverges / early stop, word [s#1] [a#1, b#1] [c#1] [] complete:'c#1' cancelled ["('b', 1)"], equal to the found word: True
+engine words over the linearisations of these answers (erased): 4; reading words: 4; final values under the reading: ['None']
+disposition: not emitted: the expected word depends on the order choice; replay with orchestra.explore.replay on instance cancelled_plain_listener
+outcome: diverges / early stop
+workflow: Workflow(nodes=('s', 'a', 'b', 'c'), edges=(Edge(src='a', dst='c', cond=None, group=None), Edge(src='b', dst='c', cond=None, group=None), Edge(src='s', dst='a', cond=None, group=None), Edge(src='s', dst='b', cond=None, group=None)), rules=(('c', '', 'any'),), entry=(), labels=())
+engine word: [s#1] [a#1, b#1] [c#1] [] complete:'c#1' cancelled ["('b', 1)"]
+- R(A-consume, T-quiescent): end state: reading ('unfinished', None, []), engine ('complete', 'c#1', [('b', 1)]); status documented; deciding rules CF-3 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+- R(A-once, T-quiescent): end state: reading ('unfinished', None, []), engine ('complete', 'c#1', [('b', 1)]); status documented; deciding rules CF-3 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+- R(A-sticky, T-quiescent): end state: reading ('unfinished', None, []), engine ('complete', 'c#1', [('b', 1)]); status documented; deciding rules CF-3 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+expected (reading) word: [s#1] [a#1, b#1] [c#1] [] [c#2] [] complete

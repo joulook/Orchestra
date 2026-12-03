@@ -1,0 +1,15 @@
+CrewAI 1.15.47; space docs; workflows checked 13 (valid, random sample of 100, seed 1); B=10 V=2; all labels and linearisations
+words equal up to renaming: 13; different: 0; inconclusive (cap 2,000 runs): 0
+OK  fl_or words=2 map={'start_method': 'x0', 'logger': 'x1', 'second_method': 'x2'}
+OK  fl_and words=1 map={'second_method': 'x0', 'logger': 'x1', 'start_method': 'x2'}
+OK  fl_router words=2 map={'second_method': 'x0', 'third_method': 'x1', 'fourth_method': 'x2', 'start_method': 'x3'}
+OK  fl_output words=1 map={'second_method': 'x0', 'first_method': 'x1'}
+OK  two_starts_or words=4 map={'c': 'x0', 'b': 'x1', 'a': 'x2'}
+OK  two_starts_and words=2 map={'a': 'x0', 'b': 'x1', 'c': 'x2'}
+OK  fanout_and words=2 map={'c': 'x0', 'b': 'x1', 'a': 'x2', 's': 'x3'}
+OK  fanout_or words=4 map={'c': 'x0', 'a': 'x1', 's': 'x2', 'b': 'x3'}
+OK  fanout_or_shared words=9 map={'c': 'x0', 's': 'x1', 'd': 'x2', 'b': 'x3', 'a': 'x4'}
+OK  router_sibling words=2 map={'h': 'x0', 's': 'x1', 'r': 'x2', 'p': 'x3', 'g': 'x4', 'q': 'x5'}
+OK  and_label words=2 map={'j': 'x0', 'm': 'x1', 'r': 'x2', 's': 'x3', 'h': 'x4'}
+OK  router_loop words=3 map={'s': 'x0', 'r': 'x1', 'x': 'x2', 'e': 'x3'}
+OK  router_loop_and words=21 map={'e': 'x0', 'r': 'x1', 's': 'x2', 'j': 'x3', 'x': 'x4', 'y': 'x5'}

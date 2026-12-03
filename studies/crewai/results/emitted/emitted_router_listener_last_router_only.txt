@@ -1,0 +1,18 @@
+case router_listener_last_router_only: docs two_routers_router_listener; B=10 V=2
+minimisation steps: ['none (taken as found)']
+replay (fresh worker, strict): diverges / missing run, word [s#1] [r1#1, r2#1] [p#1] [] [] complete:'p#1', equal to the found word: True
+engine words over the linearisations of these answers (erased): 1; reading words: 1; final values under the reading: ['None']
+disposition: emitted
+outcome: diverges / missing run
+workflow: Workflow(nodes=('s', 'r1', 'r2', 'x', 'p'), edges=(Edge(src='r1', dst='p', cond=('label', 'a1'), group=None), Edge(src='r1', dst='x', cond=('label', 'a1'), group=None), Edge(src='s', dst='r1', cond=None, group=None), Edge(src='s', dst='r2', cond=None, group=None)), rules=(), entry=(), labels=(('r1', ('a1', 'b1')), ('r2', ('a2', 'b2')), ('x', ('a3', 'b3'))))
+engine word: [s#1] [r1#1, r2#1] [p#1] [] [] complete:'p#1'
+- R(A-consume, T-quiescent): P(x, 2): x occurs 1 times in round 2 by the reading, 0 times in the engine (first differing visit 1); status documented; deciding rules CF-3 (documented), CF-7 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+  CF-7: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Router' ('You can specify different routes based on the output of the method'; 'execute based on the returned value'); CrewAI docs 'Mastering Flow State Management' (guides/flows/mastering-flow-state.md, v1.15.47), read 2026-12-01 'State-Based Conditional Logic': the listeners of the returned label run (prose and printed output agree on this part)
+- R(A-once, T-quiescent): P(x, 2): x occurs 1 times in round 2 by the reading, 0 times in the engine (first differing visit 1); status documented; deciding rules CF-3 (documented), CF-7 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+  CF-7: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Router' ('You can specify different routes based on the output of the method'; 'execute based on the returned value'); CrewAI docs 'Mastering Flow State Management' (guides/flows/mastering-flow-state.md, v1.15.47), read 2026-12-01 'State-Based Conditional Logic': the listeners of the returned label run (prose and printed output agree on this part)
+- R(A-sticky, T-quiescent): P(x, 2): x occurs 1 times in round 2 by the reading, 0 times in the engine (first differing visit 1); status documented; deciding rules CF-3 (documented), CF-7 (documented)
+  CF-3: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 '@listen()' ('When that method completes, the listener method will be triggered'; 'can access the output of the task it is listening to as an argument')
+  CF-7: CrewAI docs 'Flows' (concepts/flows.md, v1.15.47), read 2026-12-01 'Router' ('You can specify different routes based on the output of the method'; 'execute based on the returned value'); CrewAI docs 'Mastering Flow State Management' (guides/flows/mastering-flow-state.md, v1.15.47), read 2026-12-01 'State-Based Conditional Logic': the listeners of the returned label run (prose and printed output agree on this part)
+expected (reading) word: [s#1] [r1#1, r2#1] [p#1, x#1] [] [] [] complete

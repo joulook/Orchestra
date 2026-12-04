@@ -1,0 +1,9 @@
+case switch_stranded: docs switch_fan_in; B=6 V=2
+minimisation steps: ['none (taken as found)']
+replay (fresh worker, strict): conforms, word [r#1] [a#1] complete:(('t', ('a',)),), equal to the found word: True
+expected word (R(F-batch)): [r#1] [a#1] complete:(('t', ('a',)),)
+disposition: emitted (completion order forced)
+outcome: conforms
+workflow: Workflow(nodes=('r', 'a', 'b', 't'), edges=(Edge(src='a', dst='t', cond=None, group='all'), Edge(src='b', dst='t', cond=None, group='all'), Edge(src='r', dst='a', cond=('label', 'A'), group=None), Edge(src='r', dst='b', cond=('label', 'B'), group=None)), rules=(('t', 'all', 'all'),), entry=(), labels=(('r', ('A', 'B')),))
+engine word: [r#1] [a#1] complete:(('t', ('a',)),)
+allowed by: R(F-batch), R(F-eager)

@@ -1,0 +1,9 @@
+case s2_carried_buffer: k5e6p n0:M:entry;n1:M:n0;n2:M:n0;n3:M:[n0,n4];n4:M:n1,n2; B=6 V=2
+minimisation steps: []
+replay (fresh worker, strict): interpretation-sensitive, word [n0#1] [n1#1, n2#1] [n4#1, n4#2] [n3#1] complete:(('n3', ('n4',)),), equal to the found word: True
+expected word (R(F-eager)): [n0#1] [n1#1, n2#1] [n4#1, n4#2] [n3#1] complete:(('n3', ('n4',)),)
+disposition: emitted (completion order forced)
+outcome: interpretation-sensitive
+workflow: Workflow(nodes=('n0', 'n1', 'n2', 'n3', 'n4'), edges=(Edge(src='n0', dst='n1', cond=None, group=None), Edge(src='n0', dst='n2', cond=None, group=None), Edge(src='n0', dst='n3', cond=None, group='g0'), Edge(src='n1', dst='n4', cond=None, group=None), Edge(src='n2', dst='n4', cond=None, group=None), Edge(src='n4', dst='n3', cond=None, group='g0')), rules=(('n4', '', 'any'),), entry=('n0',), labels=())
+engine word: [n0#1] [n1#1, n2#1] [n4#1, n4#2] [n3#1] complete:(('n3', ('n4',)),)
+allowed by: R(F-eager)

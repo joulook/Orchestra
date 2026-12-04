@@ -1,0 +1,3 @@
+[["s2_carried_buffer", "k5e6p", "n0:M:entry;n1:M:n0;n2:M:n0;n3:M:[n0,n4];n4:M:n1,n2", "interpretation-sensitive", ""],
+ ["s2_same_superstep", "docs", "double_source", "interpretation-sensitive", ""],
+ ["switch_stranded", "docs", "switch_fan_in", "conforms", "", "as found"]]

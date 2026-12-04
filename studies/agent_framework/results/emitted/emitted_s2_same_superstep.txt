@@ -1,0 +1,9 @@
+case s2_same_superstep: docs double_source; B=6 V=2
+minimisation steps: []
+replay (fresh worker, strict): interpretation-sensitive, word [s#1] [x#1, y#1, z#1] [a#1, b#1, a#2] [t#1] complete:(('t', ('a',)),), equal to the found word: True
+expected word (R(F-eager)): [s#1] [x#1, y#1, z#1] [a#1, a#2, b#1] [t#1] complete:(('t', ('a',)),)
+disposition: emitted (completion order forced)
+outcome: interpretation-sensitive
+workflow: Workflow(nodes=('s', 'x', 'y', 'z', 'a', 'b', 't'), edges=(Edge(src='a', dst='t', cond=None, group='all'), Edge(src='b', dst='t', cond=None, group='all'), Edge(src='s', dst='x', cond=None, group=None), Edge(src='s', dst='y', cond=None, group=None), Edge(src='s', dst='z', cond=None, group=None), Edge(src='x', dst='a', cond=None, group=None), Edge(src='y', dst='a', cond=None, group=None), Edge(src='z', dst='b', cond=None, group=None)), rules=(('a', '', 'any'), ('t', 'all', 'all')), entry=(), labels=())
+engine word: [s#1] [x#1, y#1, z#1] [a#1, b#1, a#2] [t#1] complete:(('t', ('a',)),)
+allowed by: R(F-eager)

@@ -120,6 +120,72 @@ def _cond_py(c) -> str:
     raise ValueError(c)
 
 
+AGENT_FRAMEWORK = '''import asyncio
+from collections import Counter
+
+import pytest
+from agent_framework import FunctionExecutor, WorkflowBuilder, WorkflowContext
+
+ANSWERS = {answers}  # (executor, visit) -> label of a router; plain executors send None
+ORDER = {order}  # the completion order the test forces
+EXPECTED = {expected}  # per superstep: (executor, sorted senders of what it received) -> runs
+STRANDED = {stranded}  # (target, sorted senders) of the messages left in fan-in buffers at the end
+END = {end!r}
+
+
+async def _settle() -> None:
+    """Lets every runnable task run until it waits (the executors only wait at their gates)."""
+    for _ in range(200):
+        await asyncio.sleep(0)
+
+
+@pytest.mark.asyncio
+async def test_agent_framework_{id}() -> None:
+    """{doc}"""
+    visits, pending, gates, trace = {{}}, [], {{}}, []
+
+    def make(name):
+        async def body(msg: object, ctx: WorkflowContext) -> None:
+            toks = msg if isinstance(msg, list) else [msg]
+            if not all(isinstance(t, tuple) for t in toks):
+                toks = [("<input>", 0, None, -1)]
+            step = max(t[3] for t in toks) + 1
+            v = visits[name] = visits.get(name, 0) + 1
+            trace.append((step, name, tuple(sorted(t[0] for t in toks))))
+            gates[(name, v)] = asyncio.Event()
+            pending.append((name, v))
+            await gates[(name, v)].wait()
+            await ctx.send_message((name, v, ANSWERS.get((name, v)), step))
+        return FunctionExecutor(body, id=name, input=object, output=object)
+
+    ex = {{n: make(n) for n in {nodes!r}}}
+    builder = WorkflowBuilder(start_executor=ex[{entry!r}])
+{edges}
+    workflow = builder.build()
+    task = asyncio.ensure_future(workflow.run(("<input>", 0, None, -1)))
+    for key in ORDER:
+        await _settle()
+        assert key in pending, f"{{key}} is not waiting; waiting: {{pending}}"
+        pending.remove(key)
+        gates[key].set()
+    await _settle()
+    if END == "complete":
+        await asyncio.wait_for(task, 10)
+    else:
+        assert not task.done(), "the run ended where the expected word is cut by the bound"
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+    got = [Counter((n, s) for k, n, s in trace if k == step) for step in range(len(EXPECTED))]
+    assert got == [Counter(r) for r in EXPECTED]
+    if END == "complete":
+        assert not any(k >= len(EXPECTED) for k, _, _ in trace)
+        # the fan-in buffers are not public; the engine keeps them in its runner's edge runners
+        left = sorted((r._edges[0].target_id, tuple(sorted(m.data[0] for ms in r._buffer.values() for m in ms)))
+                      for r in workflow._runner._edge_runners if getattr(r, "_buffer", None))
+        assert left == STRANDED
+'''
+
+
 def _text(answer) -> str:
     """The representative message of an answer (as the GraphFlow adapter sends it)."""
     if isinstance(answer, frozenset):
@@ -130,10 +196,13 @@ def _text(answer) -> str:
 def emit(template: str, test_id: str, doc: str, instance, word: Word, bound: int,
          order_insensitive: bool, counts_insensitive: bool = False) -> tuple[str | None, str]:
     """The regression test of one minimal instance as source text, with its disposition: (source, "emitted"),
-    or (None, reason) when the expected word depends on the order choice. `template` is "graphflow" or "crewai";
-    `word` is the expected word and `bound` the round bound of the test. A CrewAI instance whose expected word
-    depends on the order choice but whose expected number of runs per method does not (`counts_insensitive`) gets
-    a test on those counts only."""
+    or (None, reason) when the expected word depends on the order choice. `template` is "graphflow", "crewai" or
+    "agent_framework"; `word` is the expected word and `bound` the round bound of the test. A CrewAI instance whose
+    expected word depends on the order choice but whose expected number of runs per method does not
+    (`counts_insensitive`) gets a test on those counts only."""
+    if template == "agent_framework":
+        # the test forces the instance's completion order, so it does not depend on the order being irrelevant
+        return _agent_framework(test_id, doc, instance, word), "emitted (completion order forced)"
     if not order_insensitive:
         if template == "crewai" and counts_insensitive:
             return _crewai(test_id, doc, instance, word, counts_only=True), "emitted (runs per method only)"
@@ -250,3 +319,33 @@ def _crewai(tid, doc, inst, word, counts_only: bool = False) -> str:
     return CREWAI.format(id=tid, doc=doc, methods="\n".join(methods), check=check, and_inputs=repr(and_inputs),
                          inputs=repr(inputs),
                          routers=repr(set(routers)) if routers else "set()")
+
+
+def _agent_framework(tid, doc, inst, word) -> str:
+    """A test that builds the workflow with WorkflowBuilder and gated FunctionExecutors, as the adapter does, forces
+    the instance's completion order, and checks per superstep the multiset of (executor, senders), the end (complete
+    or cut) and the messages left in fan-in buffers."""
+    w = inst.workflow
+    answers = {k: v for k, v in inst.answers if v is not None}
+    edges = []
+    for e in w.edges:
+        if e.group is None:
+            cond = "" if e.cond is None else f", condition=lambda m: m[2] == {e.cond[1]!r}"
+            edges.append(f'    builder.add_edge(ex["{e.src}"], ex["{e.dst}"]{cond})')
+    for n in w.nodes:
+        groups: dict = {}
+        for e in w.incoming(n):
+            if e.group is not None:
+                groups.setdefault(e.group, []).append(e.src)
+        for g, srcs in sorted(groups.items()):
+            edges.append(f'    builder.add_fan_in_edges([{", ".join(f"ex[{s!r}]" for s in srcs)}], ex["{n}"])')
+    expected = []
+    for i, e in enumerate(word.events):
+        if i == 0:
+            expected.append(dict(Counter((o.node, ("<input>",)) for o in e.round)))
+        else:
+            expected.append(dict(Counter(e.cause[2])))
+    stranded = list(word.end.value) if word.end.value else []
+    return AGENT_FRAMEWORK.format(id=tid, doc=doc, answers=repr(answers), order=repr([tuple(k) for k in inst.order]),
+                                  expected=repr(expected), stranded=repr(stranded), end=word.end.kind,
+                                  nodes=list(w.nodes), entry=w.starts()[0], edges="\n".join(edges))

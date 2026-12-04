@@ -46,8 +46,10 @@ Order inside a round, per framework (the comparator has a per-framework switch):
   order is the same with that order kept and erased (crewai-flow.md Section 7). The linearisation of completions
   across rounds stays the instance's choice and the events stay in their order.
 
-An `and_` (an "all" activation over several inputs) is caused by the set of the latest completion of each input; the
-specification side uses the same convention.
+For CrewAI, an `and_` (an "all" activation over several inputs) is caused by the set of the latest completion of each
+input; the specification side uses the same convention. What an "all" group consumes is per framework: an Agent
+Framework fan-in is caused by every message buffered for it, several from one source included
+([contracts/agent-framework.md](contracts/agent-framework.md) Section 3).
 
 The end state is a kind (complete, stopped, bound exhausted, crash) and a value: for CrewAI the value `kickoff`
 returns (the output of the last completion) and the occurrence that produced it; for GraphFlow none.
@@ -133,3 +135,4 @@ space; it is not an outcome and needs no reading.
 | a silent rule whose dimension has a single value in R counts in the attribution | it has no neighbouring reading that could show it idle; dropping it reported differences it decides as documented |
 | an instance whose longest-agreeing readings were all cut by their bound before the event at which they differ is bound exhausted | what the engine does there lies beyond the bound for them |
 | adapters may declare late starts (a missing start at a bound cut is no evidence) and report a run as not projectable (tool error) | CrewAI starts some listeners after the cascades of routers, and can start one method's occurrences out of the order of their causes |
+| the semantics of an "all" group (what it consumes, when it fires) and of several single edges into one node are per framework, in the adapter and the specification; for Agent Framework an event is a superstep whose cause lists the senders of what each occurrence received, and a complete run's value is the messages left in fan-in buffers | an Agent Framework fan-in delivers every buffered message, not the latest of each source, can fire twice in one superstep or leave a message buffered at the end, and one executor runs once per delivered message |

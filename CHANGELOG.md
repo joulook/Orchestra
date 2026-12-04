@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026-12-04)
+
+- Agent Framework workflows: adapter (`orchestra/frameworks/agent_framework.py`: `WorkflowBuilder` from gated
+  function executors, single edges and fan-in groups, one event per superstep whose cause lists the senders of what
+  each occurrence received, the messages left in fan-in buffers as the end value) and specification
+  (`orchestra/frameworks/agent_framework_spec.py`: rules AF-1 to AF-7 cited from the package's docstrings, two readings
+  of how a fan-in batches one superstep's messages); contract in docs/contracts/agent-framework.md.
+- Agent Framework study (`studies/agent_framework/`): spaces k3, k4e4 and k5e6p, campaign driver, analysis, manifest,
+  renaming check, probes, minimal cases with replays and emitted regression tests, teeth check; results in
+  `studies/agent_framework/results/`; the campaign outputs are attached to the release as
+  orchestra-0.3.0-agent-framework-outputs.tar.gz. No divergence under both accepted readings; one documentation
+  defect (the `add_fan_in_edges` docstring example is rejected by the builder) is described in
+  docs/agent-framework-study.md.
+- docs/notes/agent-framework-w-extension.md: what the model W lacks for two engine shapes outside it (a run count and
+  an answer that sends nothing), and the smallest extensions; W is not changed.
+- Emitter: Agent Framework tests that force the instance's completion order.
+- Model: what an "all" group consumes is decided per framework (docs/model.md Section 6).
+- Tests: Agent Framework specification, Agent Framework engine (skipped without agent-framework-core), stored Agent
+  Framework results (skipped without the outputs).
+
 ## 0.2.0 (2026-12-03)
 
 - CrewAI Flow: adapter (`orchestra/frameworks/crewai.py`: gated async stubs, loop quiescence, causes matched to the
